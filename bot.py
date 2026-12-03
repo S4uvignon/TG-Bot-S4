@@ -194,8 +194,15 @@ async def process_vacancy_link(message: Message):
     # Сохраняем оригинальную ссылку сразу
     original_url = message.text.strip()   # или более надёжно — берём первую подходящую ссылку
     
+    if not HH_CLIENT_ID or not HH_CLIENT_SECRET:
+        await message.answer(
+            "⚠️ Не заданы ключи hh.ru (HH_CLIENT_ID и HH_CLIENT_SECRET). "
+            "Добавьте их в переменные окружения на Render."
+        )
+        return
+
     await message.answer("⏳ Обрабатываю вакансию...")
-    
+
     # Получаем данные с HH API
     vacancy_data = await get_vacancy_info(vacancy_id, HH_CLIENT_ID, HH_CLIENT_SECRET)
     
