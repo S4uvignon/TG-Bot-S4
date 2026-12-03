@@ -1,3 +1,4 @@
+import os
 from openai import OpenAI
 from config import GROQ_API_KEY, GROQ_BASE_URL
 from prompts import get_prompt
@@ -16,7 +17,9 @@ async def generate_telegram_post(vacancy_info: str) -> str:
     prompt = prompt_template.format(vacancy_info=vacancy_info)
     
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        # llama-3.3-70b-versatile Groq отключил 16.08.2026. Модель можно сменить
+        # переменной окружения GROQ_MODEL, не трогая код.
+        model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
         messages=[
             {
                 "role": "system", 
@@ -27,8 +30,11 @@ async def generate_telegram_post(vacancy_info: str) -> str:
                 "content": prompt
             }
         ],
-        max_tokens=1000,
-        temperature=0.7
+        # gpt-oss рассуждает перед ответом, и рассуждения тоже тратят токены,
+        # поэтому лимит выше, а глубина рассуждений минимальная.
+        max_tokens=4000,
+        temperature=0.7,
+        extra_body={"reasoning_effort": "low"},
     )
     
     return response.choices[0].message.content
